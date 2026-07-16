@@ -33,6 +33,10 @@ export async function createWatermarkedPreview(inputBuffer, {maxPixels = MAX_PIX
     } catch {
         throw new ImageProcessingError(ERROR_CODES.IMAGE_NOT_READABLE, '이미지 파일을 읽을 수 없습니다.');
     }
+    // 크기를 알 수 없는 이미지는 읽을 수 없는 것으로 간주
+    if (!metadata.width || !metadata.height) {
+        throw new ImageProcessingError(ERROR_CODES.IMAGE_NOT_READABLE, '이미지 파일을 읽을 수 없습니다.');
+    }
     if (metadata.width * metadata.height > maxPixels) {
         throw new ImageProcessingError(ERROR_CODES.IMAGE_RESOLUTION_EXCEEDED, '이미지 해상도가 제한을 초과했습니다.');
     }
