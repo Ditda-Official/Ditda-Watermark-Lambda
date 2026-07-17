@@ -23,6 +23,10 @@ import ditda.watermark.image.exception.ImageProcessingException;
 
 public class WatermarkImageProcessor {
 
+	static {
+		ImageIO.setUseCache(false);
+	}
+
 	private static final String FONT_PATH = "/fonts/LINESeedSans_Bd.ttf";	// 워터마크 폰트 파일
 	private static final String WATERMARK_TEXT = "ditda";					// 워터마크 텍스트
 	private static final int TARGET_LONG_SIDE = 1600; 						// 출력물의 최대 길이

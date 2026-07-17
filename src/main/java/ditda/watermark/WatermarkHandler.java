@@ -1,6 +1,8 @@
 package ditda.watermark;
 
 import java.io.ByteArrayInputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
@@ -41,16 +43,22 @@ public class WatermarkHandler implements RequestHandler<WatermarkRequest, Void> 
 			notifyResult(logger, request, "FAILED_PERMANENT", e.getErrorCode().name());
 		} catch (Exception e) {
 			logger.log("워터마크 실패. draftFileId=%d, elapsedMs=%d, error=%s"
-				.formatted(request.draftFileId(), elapsedMs(start), e));
+				.formatted(request.draftFileId(), elapsedMs(start), stackTrace(e)));
 			notifyResult(logger, request, "FAILED_TRANSIENT", null);
 		}
 		return null;
 	}
 
-	// TODO: HMAC 서명 콜백으로 교체 (java.net.http.HttpClient - JDK 내장)
+	// TODO: HMAC 서명 콜백으로 교체
 	private void notifyResult(LambdaLogger logger, WatermarkRequest request, String result, String errorCode) {
 		logger.log("콜백 (스텁). url=%s, draftFileId=%d, result=%s, errorCode=%s"
 			.formatted(request.callbackUrl(), request.draftFileId(), result, errorCode));
+	}
+
+	private String stackTrace(Exception e) {
+		StringWriter sw = new StringWriter();
+		e.printStackTrace(new PrintWriter(sw));
+		return sw.toString();
 	}
 
 	private long elapsedMs(long start) {
