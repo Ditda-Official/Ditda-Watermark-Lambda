@@ -1,4 +1,4 @@
-package ditda.watermark;
+package ditda.watermark.s3;
 
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;

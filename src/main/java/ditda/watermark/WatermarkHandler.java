@@ -6,6 +6,11 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 
+import ditda.watermark.image.WatermarkImageProcessor;
+import ditda.watermark.image.WatermarkedImage;
+import ditda.watermark.image.exception.ImageProcessingException;
+import ditda.watermark.s3.S3FileManager;
+
 public class WatermarkHandler implements RequestHandler<WatermarkRequest, Void> {
 
 	private static final String PNG_CONTENT_TYPE = "image/png";

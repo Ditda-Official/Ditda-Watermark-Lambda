@@ -1,4 +1,4 @@
-package ditda.watermark;
+package ditda.watermark.image.exception;
 
 public enum ImageErrorCode {
 

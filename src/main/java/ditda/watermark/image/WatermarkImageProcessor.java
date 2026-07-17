@@ -1,4 +1,4 @@
-package ditda.watermark;
+package ditda.watermark.image;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -17,6 +17,9 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
+
+import ditda.watermark.image.exception.ImageErrorCode;
+import ditda.watermark.image.exception.ImageProcessingException;
 
 public class WatermarkImageProcessor {
 

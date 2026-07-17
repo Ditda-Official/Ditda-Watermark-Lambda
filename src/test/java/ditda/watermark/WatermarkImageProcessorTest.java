@@ -18,6 +18,10 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ditda.watermark.image.WatermarkImageProcessor;
+import ditda.watermark.image.WatermarkedImage;
+import ditda.watermark.image.exception.ImageProcessingException;
+
 class WatermarkImageProcessorTest {
 
 	private final WatermarkImageProcessor watermarkImageProcessor = new WatermarkImageProcessor();
