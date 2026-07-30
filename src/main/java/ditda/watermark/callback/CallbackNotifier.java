@@ -36,7 +36,7 @@ public class CallbackNotifier {
 	}
 
 	// 5xx·네트워크 오류만 재시도
-	public int send(
+	public CallbackResponse send(
 		String callbackUrl,
 		Long draftFileId,
 		String result,
@@ -47,7 +47,7 @@ public class CallbackNotifier {
 		String body = toJson(draftFileId, result, watermarkedKey, errorCode);
 
 		IOException lastFailure = null;
-		int lastStatus = 0;
+		CallbackResponse lastResponse = null;
 
 		for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 
@@ -56,9 +56,9 @@ public class CallbackNotifier {
 			}
 
 			try {
-				lastStatus = post(callbackUrl, body);
-				if (lastStatus < 500) {
-					return lastStatus;
+				lastResponse = post(callbackUrl, body);
+				if (lastResponse.status() < 500) {
+					return lastResponse;
 				}
 				lastFailure = null;
 			} catch (IOException exception) {
@@ -69,10 +69,10 @@ public class CallbackNotifier {
 		if (lastFailure != null) {
 			throw lastFailure;
 		}
-		return lastStatus;
+		return lastResponse;
 	}
 
-	private int post(String callbackUrl, String body) throws Exception {
+	private CallbackResponse post(String callbackUrl, String body) throws Exception {
 
 		String timestamp = String.valueOf(System.currentTimeMillis());
 
@@ -85,7 +85,9 @@ public class CallbackNotifier {
 			.POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
 			.build();
 
-		return httpClient.send(request, HttpResponse.BodyHandlers.ofString()).statusCode();
+		HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+		return new CallbackResponse(response.statusCode(), response.body());
 	}
 
 	private String sign(String data) throws Exception {

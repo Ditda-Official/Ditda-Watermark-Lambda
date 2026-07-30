@@ -9,6 +9,7 @@ import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 
 import ditda.watermark.callback.CallbackNotifier;
+import ditda.watermark.callback.CallbackResponse;
 import ditda.watermark.image.WatermarkImageProcessor;
 import ditda.watermark.image.WatermarkedImage;
 import ditda.watermark.image.exception.ImageProcessingException;
@@ -59,7 +60,7 @@ public class WatermarkHandler implements RequestHandler<WatermarkRequest, Void> 
 		String watermarkedKey = RESULT_COMPLETED.equals(result) ? request.outputKey() : null;
 
 		try {
-			int status = callbackNotifier.send(
+			CallbackResponse response = callbackNotifier.send(
 				request.callbackUrl(),
 				request.draftFileId(),
 				result,
@@ -67,12 +68,12 @@ public class WatermarkHandler implements RequestHandler<WatermarkRequest, Void> 
 				errorCode
 			);
 
-			if (status >= 200 && status < 300) {
+			if (response.isSuccess()) {
 				logger.log("콜백 성공. draftFileId=%d, result=%s, status=%d"
-					.formatted(request.draftFileId(), result, status));
+					.formatted(request.draftFileId(), result, response.status()));
 			} else {
-				logger.log("콜백 응답 오류. draftFileId=%d, result=%s, status=%d"
-					.formatted(request.draftFileId(), result, status));
+				logger.log("콜백 전달 실패. draftFileId=%d, result=%s, status=%d, body=%s"
+					.formatted(request.draftFileId(), result, response.status(), response.body()));
 			}
 		} catch (Exception exception) {
 			// 콜백 실패가 워터마크 처리 결과를 덮지 않도록 격리
