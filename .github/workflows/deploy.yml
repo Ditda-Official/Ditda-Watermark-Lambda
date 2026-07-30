@@ -13,6 +13,8 @@ permissions:
 env:
   AWS_REGION: ap-northeast-2
   FUNCTION_NAME: ditda-watermark
+  # Lambda 함수 설정의 Handler 값. 클래스나 패키지를 옮기면 이 값과 함수 설정을 함께 갱신해야 한다.
+  HANDLER: ditda.watermark.WatermarkHandler::handleRequest
 
 concurrency:
   group: deploy-prod
@@ -51,6 +53,14 @@ jobs:
         run: |
           ZIP=$(ls build/distributions/*.zip | head -1)
           echo "Deploying ${ZIP} to ${FUNCTION_NAME}"
+
+          # 코드보다 먼저 갱신해야 --publish 로 발행되는 버전에 올바른 handler 가 담긴다
+          aws lambda update-function-configuration \
+            --function-name "${FUNCTION_NAME}" \
+            --handler "${HANDLER}"
+          aws lambda wait function-updated \
+            --function-name "${FUNCTION_NAME}"
+
           aws lambda update-function-code \
             --function-name "${FUNCTION_NAME}" \
             --zip-file "fileb://${ZIP}" \
